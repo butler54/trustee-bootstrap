@@ -55,8 +55,6 @@ const asPolicyDir = "storage/attestation_service_policy"
 // reported "OutOfDate".
 const asPolicyFile = "default_cpu.rego"
 
-//go:embed operator-ear-policy.rego
-var operatorEarPolicy string
 
 // Options is one Operator Verifier run.
 type Options struct {
