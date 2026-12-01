@@ -46,8 +46,17 @@ const (
 )
 
 // asPolicyDir is where KBS's built-in AS stores its policies (LocalFs
-// namespace attestation_service_policy).
+// namespace attestation_service_policy). The regorus engine's policy suffix
+// is ".rego", so the seeded file is asPolicyFile.
 const asPolicyDir = "storage/attestation_service_policy"
+
+// asPolicyFile is the TDX EAR policy this fork seeds. It replaces KBS's
+// compiled-in default, which cannot be affirming on a host whose Intel TCB is
+// reported "OutOfDate".
+const asPolicyFile = "default_cpu.rego"
+
+//go:embed operator-ear-policy.rego
+var operatorEarPolicy string
 
 // Options is one Operator Verifier run.
 type Options struct {
@@ -418,6 +427,13 @@ func runFiles(cfg Config, opts Options) (map[string][]byte, error) {
 		SignerCertFile:     cert,
 		ResourcePolicyPath: []byte(opts.ResourcePolicy),
 		filepath.Join(StorageDir, "repository", strings.ReplaceAll(ShareResource, "/", `\x2F`)): opts.SharePayload,
+		// Seed the Attestation Service's EAR policy. KBS installs its
+		// compiled-in default with overwrite=false, so a file that is
+		// already here wins (docs/claim-profiles.md, "Attestation
+		// collateral"): the default marks TDX hardware affirming only
+		// when tcb_status is UpToDate, which a host with outstanding
+		// advisories never is. See operator-ear-policy.rego.
+		filepath.Join(asPolicyDir, asPolicyFile): []byte(operatorEarPolicy),
 	}
 	for name, values := range opts.ReferenceValues {
 		rv, err := referenceValue(name, values)
