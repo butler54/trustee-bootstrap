@@ -31,7 +31,7 @@ func TestWriteRunDirSeedsEarPolicy(t *testing.T) {
 	if string(got) != verifier.EarPolicy {
 		t.Fatal("the seeded AS policy differs from the policy this build embeds")
 	}
-	for _, want := range []string{"package policy", `input["tdx"].tcb_status == "UpToDate"`, "hardware := 3 if", "trust_claims :="} {
+	for _, want := range []string{"package policy", `input["tdx"].tcb_status == "UpToDate"`, "else := 3 if", "trust_claims :="} {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("the seeded AS policy does not contain %q", want)
 		}
