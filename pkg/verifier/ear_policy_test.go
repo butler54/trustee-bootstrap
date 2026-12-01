@@ -37,3 +37,18 @@ func TestWriteRunDirSeedsEarPolicy(t *testing.T) {
 		}
 	}
 }
+
+// The sealed-config check must accept DenyAll: no admin endpoint at all is at
+// least as strict as one that demands a token, and it is the only mode the
+// Red Hat build-of-trustee line can start with.
+func TestCheckSecureAcceptsDenyAll(t *testing.T) {
+	var c verifier.Config
+	c.Admin.AuthorizationMode = verifier.AdminDenyAll
+	if err := verifier.CheckSecure(c); err != nil {
+		t.Fatalf("DenyAll was refused: %v", err)
+	}
+	c.Admin.AuthorizationMode = "InsecureAllowAll"
+	if err := verifier.CheckSecure(c); err == nil {
+		t.Fatal("InsecureAllowAll was accepted")
+	}
+}
