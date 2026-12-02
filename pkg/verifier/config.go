@@ -14,9 +14,16 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// AdminAuthenticated is the only admin authorization_mode the Operator
-// Verifier accepts: every admin call needs a token signed by the admin key.
+// AdminAuthenticated requires a token signed by the admin key on every admin
+// call. The Operator Verifier always uses it.
 const AdminAuthenticated = "AuthenticatedAuthorization"
+
+// AdminDenyAll removes KBS's admin API entirely. This fork's sealed-config
+// check accepts it as well: nothing in a Trustee CVM needs the admin API, and
+// "no admin endpoint" is strictly stronger than "an admin endpoint that
+// demands a token". It is also the only mode the Red Hat build-of-trustee
+// line (pre-v0.21, which lacks AuthenticatedAuthorization) can start with.
+const AdminDenyAll = "DenyAll"
 
 // Files in an Operator Verifier's run directory, relative to it.
 const (
@@ -151,8 +158,8 @@ func CheckSecure(c Config) error {
 	if c.AttestationToken.InsecureHeaderJWK {
 		errs = append(errs, errors.New("[attestation_token] insecure_header_jwk is true"))
 	}
-	if c.Admin.AuthorizationMode != AdminAuthenticated {
-		errs = append(errs, errors.New("[admin] authorization_mode is not "+AdminAuthenticated))
+	if c.Admin.AuthorizationMode != AdminAuthenticated && c.Admin.AuthorizationMode != AdminDenyAll {
+		errs = append(errs, errors.New("[admin] authorization_mode is neither "+AdminAuthenticated+" nor "+AdminDenyAll))
 	}
 	return errors.Join(errs...)
 }
